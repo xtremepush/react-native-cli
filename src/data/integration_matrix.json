@@ -1,0 +1,618 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Xtremepush React Native CLI Integration Matrix v1.0.0",
+  "metadata": {
+    "version": "1.0.0",
+    "generatedFrom": "ANALYSIS_REPORT.md + Gap Analysis",
+    "sdkVersions": {
+      "android": "9.6.0",
+      "ios": "latest (via CocoaPods)"
+    },
+    "lastUpdated": "2025-01-01"
+  },
+
+  "config": {
+    "schema": {
+      "required": ["applicationKey"],
+      "properties": {
+        "applicationKey": { "type": "string", "description": "Main Xtremepush app key (required)" },
+        "iosAppKey": { "type": "string", "description": "iOS-specific app key (defaults to applicationKey)" },
+        "androidAppKey": { "type": "string", "description": "Android-specific app key (defaults to applicationKey)" },
+        "googleSenderId": { "type": "string", "description": "Firebase Cloud Messaging sender ID" },
+        "enableDebugLogs": { "type": "boolean", "default": false },
+        "enableLocationServices": { "type": "boolean", "default": true },
+        "enableGeo": { "type": "boolean", "default": false, "description": "Enable geofence functionality" },
+        "enableBeacons": { "type": "boolean", "default": false, "description": "Enable iBeacon functionality" },
+        "enableRichMedia": { "type": "boolean", "default": false, "description": "Create iOS Notification Service Extension" },
+        "serverUrl": { "type": "string", "description": "Custom server URL" },
+        "useUsServer": { "type": "boolean", "default": false },
+        "usServerUrl": { "type": "string", "default": "https://sdk.us.xtremepush.com" },
+        "enablePinning": { "type": "boolean", "default": false },
+        "certificatePath": { "type": "string", "description": "Path to SSL certificate for pinning" },
+        "devTeam": { "type": "string", "description": "Apple Development Team ID" },
+        "apsEnvironment": { "type": "string", "enum": ["development", "production"], "default": "development" }
+      }
+    }
+  },
+
+  "android": {
+    "settingsGradle": {
+      "filePath": "android/settings.gradle",
+      "actions": [
+        {
+          "id": "maven_repository_drm",
+          "type": "inject",
+          "description": "Add Xtremepush Maven repository (dependencyResolutionManagement style)",
+          "anchor": {
+            "pattern": "dependencyResolutionManagement\\s*\\{[\\s\\S]*?repositories\\s*\\{",
+            "type": "regex"
+          },
+          "insertPosition": "after",
+          "code": "\n        maven { url 'https://maven.xtremepush.com/artifactory/libs-release-local/' }",
+          "idempotencyCheck": "maven.xtremepush.com"
+        }
+      ]
+    },
+
+    "buildGradleProject": {
+      "filePath": "android/build.gradle",
+      "actions": [
+        {
+          "id": "maven_repository_allprojects",
+          "type": "inject",
+          "description": "Add Xtremepush Maven repository to allprojects.repositories",
+          "anchor": {
+            "pattern": "allprojects\\s*\\{[\\s\\S]*?repositories\\s*\\{",
+            "type": "regex"
+          },
+          "insertPosition": "after",
+          "code": "\n        maven { url 'https://maven.xtremepush.com/artifactory/libs-release-local/' }",
+          "idempotencyCheck": "maven.xtremepush.com"
+        },
+        {
+          "id": "maven_repository_buildscript",
+          "type": "inject",
+          "description": "Add Xtremepush Maven repository to buildscript.repositories",
+          "anchor": {
+            "pattern": "buildscript\\s*\\{[\\s\\S]*?repositories\\s*\\{",
+            "type": "regex"
+          },
+          "insertPosition": "after",
+          "code": "\n        maven { url 'https://maven.xtremepush.com/artifactory/libs-release-local/' }",
+          "idempotencyCheck": "maven.xtremepush.com"
+        },
+        {
+          "id": "google_services_classpath",
+          "type": "inject",
+          "description": "Add Google Services classpath",
+          "anchor": {
+            "pattern": "buildscript\\s*\\{[\\s\\S]*?dependencies\\s*\\{",
+            "type": "regex"
+          },
+          "insertPosition": "after",
+          "code": "\n        classpath 'com.google.gms:google-services:4.4.2'",
+          "idempotencyCheck": "com.google.gms:google-services"
+        }
+      ]
+    },
+
+    "buildGradleApp": {
+      "filePath": "android/app/build.gradle",
+      "actions": [
+        {
+          "id": "sdk_dependencies",
+          "type": "inject",
+          "description": "Add Xtremepush SDK and required dependencies",
+          "anchor": {
+            "pattern": "dependencies\\s*\\{",
+            "type": "regex"
+          },
+          "insertPosition": "after",
+          "dependencies": [
+            {
+              "artifact": "ie.imobile.extremepush:XtremePush_lib",
+              "version": "9.6.0",
+              "idempotencyKey": "ie.imobile.extremepush:XtremePush_lib"
+            },
+            {
+              "artifact": "com.google.firebase:firebase-messaging",
+              "version": "25.0.0",
+              "idempotencyKey": "com.google.firebase:firebase-messaging"
+            },
+            {
+              "artifact": "com.google.android.gms:play-services-location",
+              "version": "21.3.0",
+              "idempotencyKey": "com.google.android.gms:play-services-location"
+            },
+            {
+              "artifact": "com.squareup.okhttp3:okhttp",
+              "version": "5.1.0",
+              "idempotencyKey": "com.squareup.okhttp3:okhttp"
+            },
+            {
+              "artifact": "com.squareup:otto",
+              "version": "1.3.8",
+              "idempotencyKey": "com.squareup:otto"
+            },
+            {
+              "artifact": "com.google.code.gson:gson",
+              "version": "2.11.0",
+              "idempotencyKey": "com.google.code.gson:gson"
+            },
+            {
+              "artifact": "androidx.security:security-crypto",
+              "version": "1.0.0",
+              "idempotencyKey": "androidx.security:security-crypto"
+            },
+            {
+              "artifact": "androidx.work:work-runtime",
+              "version": "2.10.3",
+              "idempotencyKey": "androidx.work:work-runtime"
+            },
+            {
+              "artifact": "org.altbeacon:android-beacon-library",
+              "version": "2.19.2",
+              "idempotencyKey": "org.altbeacon:android-beacon-library",
+              "comment": "Required for beacon functionality - added from Gap Analysis"
+            }
+          ],
+          "codeTemplate": "\n    implementation '{{artifact}}:{{version}}'"
+        },
+        {
+          "id": "google_services_plugin",
+          "type": "append",
+          "description": "Apply Google Services plugin at end of file",
+          "code": "\napply plugin: 'com.google.gms.google-services'\n",
+          "idempotencyCheck": "apply plugin: 'com.google.gms.google-services'"
+        }
+      ]
+    },
+
+    "androidManifest": {
+      "filePath": "android/app/src/main/AndroidManifest.xml",
+      "actions": [
+        {
+          "id": "location_permissions",
+          "type": "permissions",
+          "description": "Add location permissions for geo/beacon functionality",
+          "condition": "config.enableLocationServices !== false",
+          "permissions": [
+            "android.permission.ACCESS_COARSE_LOCATION",
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.ACCESS_BACKGROUND_LOCATION"
+          ]
+        }
+      ]
+    },
+
+    "mainActivity": {
+      "filePath": "android/app/src/main/java/{{packagePath}}/MainActivity.{{ext}}",
+      "detectLanguage": true,
+      "actions": [
+        {
+          "id": "notification_payload_capture",
+          "type": "inject_complex",
+          "description": "Capture notification payload before SDK consumes it",
+          "idempotencyCheck": "initialNotificationPayload",
+          "java": {
+            "imports": [
+              "import android.os.Bundle;",
+              "import android.content.Intent;"
+            ],
+            "staticField": {
+              "anchor": "public class MainActivity",
+              "code": "\n\n    // Static variable to hold the initial notification payload\n    public static Bundle initialNotificationPayload = null;"
+            },
+            "onCreate": {
+              "anchor": "super.onCreate",
+              "insertPosition": "before",
+              "code": "// IMPORTANT: Capture notification payload BEFORE super.onCreate() to avoid XtremePush consumption\n        Intent captureIntent = getIntent();\n        if (captureIntent != null && captureIntent.getExtras() != null) {\n            Bundle extras = captureIntent.getExtras();\n            if (extras.containsKey(\"id\") || extras.containsKey(\"deeplink\") ||\n                extras.containsKey(\"xpush\") || extras.containsKey(\"campaignId\") ||\n                extras.containsKey(\"ie.imobile.extremepush.GCMIntenService.extras_push_message\") ||\n                extras.containsKey(\"ie.imobile.extremepush.extras_from_notification\")) {\n                initialNotificationPayload = new Bundle(extras);\n                android.util.Log.d(\"MainActivity\", \"Captured notification payload BEFORE super.onCreate: \" + extras.toString());\n            }\n        }\n        "
+            }
+          },
+          "kotlin": {
+            "imports": [
+              "import android.os.Bundle",
+              "import android.content.Intent"
+            ],
+            "companionObject": {
+              "anchor": "class MainActivity",
+              "code": "\n\n    companion object {\n        @JvmStatic\n        var initialNotificationPayload: Bundle? = null\n    }"
+            },
+            "onCreate": {
+              "anchor": "super.onCreate",
+              "insertPosition": "before",
+              "code": "// IMPORTANT: Capture notification payload BEFORE super.onCreate() to avoid XtremePush consumption\n        val captureIntent = intent\n        if (captureIntent?.extras != null) {\n            val extras = captureIntent.extras!!\n            if (extras.containsKey(\"id\") || extras.containsKey(\"deeplink\") ||\n                extras.containsKey(\"xpush\") || extras.containsKey(\"campaignId\") ||\n                extras.containsKey(\"ie.imobile.extremepush.GCMIntenService.extras_push_message\") ||\n                extras.containsKey(\"ie.imobile.extremepush.extras_from_notification\")) {\n                initialNotificationPayload = Bundle(extras)\n                android.util.Log.d(\"MainActivity\", \"Captured notification payload BEFORE super.onCreate: $extras\")\n            }\n        }\n        "
+            }
+          }
+        }
+      ]
+    },
+
+    "mainApplication": {
+      "filePath": "android/app/src/main/java/{{packagePath}}/MainApplication.{{ext}}",
+      "detectLanguage": true,
+      "actions": [
+        {
+          "id": "sdk_initialization",
+          "type": "inject_complex",
+          "description": "Initialize XtremePush SDK",
+          "idempotencyCheck": "RNXtremepushReactPackage",
+          "java": {
+            "imports": [
+              "import ie.imobile.extremepush.PushConnector;",
+              "import android.util.Log;"
+            ],
+            "packageRegistration": {
+              "anchor": "List<ReactPackage> packages = new PackageList(this).getPackages();",
+              "insertPosition": "after",
+              "code": "\n      packages.add(new RNXtremepushReactPackage());"
+            },
+            "sdkInit": {
+              "anchor": "super.onCreate();",
+              "insertPosition": "after",
+              "codeTemplate": "\n    // Initialize XtremePush\n    try {\n        PushConnector.Builder builder = new PushConnector.Builder(\"{{androidAppKey}}\", \"{{googleSenderId}}\")\n            .turnOnDebugLogs({{enableDebugLogs}}){{#serverUrl}}\n            .setServerUrl(\"{{serverUrl}}\"){{/serverUrl}}{{#enableGeo}}\n            .setEnableGeo(true){{/enableGeo}}{{#enableBeacons}}\n            .setEnableBeacons(true){{/enableBeacons}};\n        builder.create(this);\n        Log.d(\"MainApplication\", \"XtremePush initialized successfully!\");\n    } catch (Exception e) {\n        Log.e(\"MainApplication\", \"Failed to initialize XtremePush: \" + e.getMessage(), e);\n    }"
+            }
+          },
+          "kotlin": {
+            "imports": [
+              "import ie.imobile.extremepush.PushConnector",
+              "import android.util.Log"
+            ],
+            "packageRegistration": {
+              "anchor": "val packages = PackageList(this).packages",
+              "insertPosition": "after",
+              "code": "\n      packages.add(RNXtremepushReactPackage())"
+            },
+            "sdkInit": {
+              "anchor": "super.onCreate()",
+              "insertPosition": "after",
+              "codeTemplate": "\n    // Initialize XtremePush\n    try {\n        val builder = PushConnector.Builder(\"{{androidAppKey}}\", \"{{googleSenderId}}\")\n            .turnOnDebugLogs({{enableDebugLogs}}){{#serverUrl}}\n            .setServerUrl(\"{{serverUrl}}\"){{/serverUrl}}{{#enableGeo}}\n            .setEnableGeo(true){{/enableGeo}}{{#enableBeacons}}\n            .setEnableBeacons(true){{/enableBeacons}}\n        builder.create(this)\n        Log.d(\"MainApplication\", \"XtremePush initialized successfully!\")\n    } catch (e: Exception) {\n        Log.e(\"MainApplication\", \"Failed to initialize XtremePush: \" + e.message, e)\n    }"
+            }
+          }
+        }
+      ]
+    },
+
+    "nativeModuleFiles": {
+      "description": "Copy React Native bridge module files",
+      "targetDirectory": "android/app/src/main/java/{{packagePath}}/",
+      "files": [
+        {
+          "source": "templates/android/RNXtremepushReactModule.java",
+          "target": "RNXtremepushReactModule.java",
+          "transform": {
+            "type": "package_replacement",
+            "pattern": "package\\s+[^;]+;",
+            "replacement": "package {{packageName}};"
+          }
+        },
+        {
+          "source": "templates/android/RNXtremepushReactPackage.java",
+          "target": "RNXtremepushReactPackage.java",
+          "transform": {
+            "type": "package_replacement",
+            "pattern": "package\\s+[^;]+;",
+            "replacement": "package {{packageName}};"
+          }
+        }
+      ]
+    },
+
+    "warnings": [
+      {
+        "id": "google_services_json",
+        "condition": "!fileExists('android/app/google-services.json')",
+        "level": "warning",
+        "message": "google-services.json not found. Please download it from Firebase Console and place it in android/app/ directory."
+      }
+    ]
+  },
+
+  "ios": {
+    "infoPlist": {
+      "filePath": "ios/{{projectName}}/Info.plist",
+      "actions": [
+        {
+          "id": "background_modes",
+          "type": "plist_array",
+          "key": "UIBackgroundModes",
+          "values": ["remote-notification"],
+          "description": "Enable remote notification background mode"
+        },
+        {
+          "id": "bluetooth_usage",
+          "type": "plist_string",
+          "key": "NSBluetoothPeripheralUsageDescription",
+          "value": "This app uses Bluetooth to connect to nearby beacons for enhanced location services.",
+          "description": "Required by SDK - CoreBluetooth usage description",
+          "onlyIfMissing": true
+        },
+        {
+          "id": "location_when_in_use",
+          "type": "plist_string",
+          "key": "NSLocationWhenInUseUsageDescription",
+          "value": "This app needs location access to provide location-based notifications and services.",
+          "onlyIfMissing": true
+        },
+        {
+          "id": "location_always",
+          "type": "plist_string",
+          "key": "NSLocationAlwaysAndWhenInUseUsageDescription",
+          "value": "This app needs location access to provide location-based notifications and services.",
+          "onlyIfMissing": true
+        }
+      ]
+    },
+
+    "entitlements": {
+      "filePath": "ios/{{projectName}}/{{projectName}}.entitlements",
+      "createIfMissing": true,
+      "actions": [
+        {
+          "id": "aps_environment",
+          "type": "plist_string",
+          "key": "aps-environment",
+          "valueTemplate": "{{apsEnvironment}}",
+          "defaultValue": "development",
+          "description": "Push notification environment"
+        },
+        {
+          "id": "app_groups",
+          "type": "plist_array",
+          "key": "com.apple.security.application-groups",
+          "values": ["group.{{bundleIdentifier}}.xtremepush"],
+          "condition": "config.enableRichMedia === true",
+          "description": "App Groups for Notification Service Extension communication"
+        }
+      ]
+    },
+
+    "appDelegate": {
+      "filePath": "ios/{{projectName}}/AppDelegate.{{ext}}",
+      "detectLanguage": true,
+      "actions": [
+        {
+          "id": "sdk_initialization",
+          "type": "inject_complex",
+          "description": "Initialize XtremePush SDK",
+          "idempotencyCheck": "XPush.setAppKey",
+          "swift": {
+            "imports": {
+              "anchor": "import Expo",
+              "code": "\nimport XPush"
+            },
+            "initialization": {
+              "anchor": "return super.application(application, didFinishLaunchingWithOptions: launchOptions)",
+              "insertPosition": "before",
+              "codeTemplate": "\n    // XtremePush initialization\n    XPush.setAppKey(\"{{iosAppKey}}\"){{#serverUrl}}\n    XPush.setServerURL(\"{{serverUrl}}\"){{/serverUrl}}{{#enablePinning}}\n\n    // Configure SSL Certificate Pinning\n    if let certPath = Bundle.main.path(forResource: \"{{certificateFileName}}\", ofType: \"{{certificateFileExt}}\") {\n      XPush.setServerExpectedCertificateFromFile(certPath)\n    }{{/enablePinning}}\n\n    // Request push notification permissions\n    XPush.register(forRemoteNotificationTypes: [.alert, .badge, .sound])\n\n    // Set sandbox mode only for development builds\n    #if DEBUG\n    XPush.setShouldShowDebugLogs(true)\n    XPush.setSandboxModeEnabled(true)\n    #endif\n\n    // Capture notification payload if app was launched from push notification\n    if let notificationPayload = launchOptions?[UIApplication.LaunchOptionsKey.remoteNotification] as? [AnyHashable: Any] {\n      UserDefaults.standard.set(notificationPayload, forKey: \"XPushInitialNotification\")\n    }\n\n    XPush.applicationDidFinishLaunching(options: launchOptions)\n"
+            },
+            "delegateMethods": {
+              "anchor": "(\\n}\\s*\\n+class ReactNativeDelegate)",
+              "insertPosition": "before",
+              "code": "\n\n  // XtremePush token registration delegate methods\n  public override func application(\n    _ application: UIApplication,\n    didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data\n  ) {\n    XPush.applicationDidRegisterForRemoteNotifications(withDeviceToken: deviceToken)\n    super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)\n  }\n  \n  public override func application(\n    _ application: UIApplication,\n    didFailToRegisterForRemoteNotificationsWithError error: Error\n  ) {\n    XPush.applicationDidFailToRegisterForRemoteNotificationsWithError(error)\n    super.application(application, didFailToRegisterForRemoteNotificationsWithError: error)\n  }",
+              "idempotencyCheck": "didRegisterForRemoteNotificationsWithDeviceToken"
+            }
+          },
+          "objc": {
+            "imports": {
+              "anchor": "#import \"AppDelegate.h\"",
+              "code": "\n#import <XPush/XPush.h>\n#import \"RNXtremepushReact.h\""
+            },
+            "initialization": {
+              "anchor": "(-\\s*\\(BOOL\\)application:\\(UIApplication\\s*\\*\\)application\\s+didFinishLaunchingWithOptions:\\(NSDictionary\\s*\\*\\)launchOptions[^{]*{\\s*)",
+              "insertPosition": "after",
+              "codeTemplate": "\n  // XtremePush initialization\n  [XPush setAppKey:@\"{{iosAppKey}}\"];{{#serverUrl}}\n  [XPush setServerURL:@\"{{serverUrl}}\"];{{/serverUrl}}{{#enablePinning}}\n\n  // Configure SSL Certificate Pinning\n  NSString *certPath = [[NSBundle mainBundle] pathForResource:@\"{{certificateFileName}}\" ofType:@\"{{certificateFileExt}}\"];\n  if (certPath) {\n    [XPush setServerExpectedCertificateFromFile:certPath];\n  }{{/enablePinning}}\n\n  #if DEBUG\n  [XPush setShouldShowDebugLogs:YES];\n  [XPush setSandboxModeEnabled:YES];\n  #endif\n\n  // Capture notification payload if app was launched from push notification\n  if (launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey]) {\n    NSDictionary *notificationPayload = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey];\n    [RNXtremepushReact setInitialNotificationPayload:notificationPayload];\n  }\n\n  [XPush applicationDidFinishLaunchingWithOptions:launchOptions];\n\n  // Request push notification permissions\n  [XPush registerForRemoteNotificationTypes:XPNotificationType_Alert | XPNotificationType_Sound | XPNotificationType_Badge];\n"
+            },
+            "delegateMethods": {
+              "anchor": "@end\\s*$",
+              "insertPosition": "before",
+              "code": "\n// XtremePush token registration delegate methods\n- (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken {\n  [XPush applicationDidRegisterForRemoteNotificationsWithDeviceToken:deviceToken];\n}\n\n- (void)application:(UIApplication *)application didFailToRegisterForRemoteNotificationsWithError:(NSError *)error {\n  [XPush applicationDidFailToRegisterForRemoteNotificationsWithError:error];\n}\n",
+              "idempotencyCheck": "didRegisterForRemoteNotificationsWithDeviceToken"
+            }
+          }
+        }
+      ]
+    },
+
+    "podfile": {
+      "filePath": "ios/Podfile",
+      "actions": [
+        {
+          "id": "sdk_pod",
+          "type": "inject",
+          "description": "Add Xtremepush SDK and bridge module pods",
+          "anchor": {
+            "pattern": "use_expo_modules!|use_react_native!",
+            "type": "regex"
+          },
+          "insertPosition": "after",
+          "code": "\n  pod 'Xtremepush-iOS-SDK'\n  pod 'react-native-xtremepush', :path => './react-native-xtremepush'",
+          "idempotencyCheck": "pod 'Xtremepush-iOS-SDK'"
+        },
+        {
+          "id": "service_extension_target",
+          "type": "append",
+          "description": "Add Notification Service Extension target",
+          "condition": "config.enableRichMedia === true",
+          "code": "\ntarget 'XtremePushNotificationServiceExtension' do\n  pod 'Xtremepush-iOS-SDK'\n  use_frameworks! :linkage => podfile_properties['ios.useFrameworks'].to_sym if podfile_properties['ios.useFrameworks']\nend",
+          "idempotencyCheck": "target 'XtremePushNotificationServiceExtension'"
+        }
+      ]
+    },
+
+    "nativeModuleFiles": {
+      "description": "Copy React Native bridge module files",
+      "targetDirectory": "ios/react-native-xtremepush/",
+      "createDirectory": true,
+      "files": [
+        {
+          "source": "templates/ios/RNXtremepushReact.h",
+          "target": "RNXtremepushReact.h"
+        },
+        {
+          "source": "templates/ios/RNXtremepushReact.m",
+          "target": "RNXtremepushReact.m"
+        },
+        {
+          "source": "templates/ios/react-native-xtremepush.podspec",
+          "target": "react-native-xtremepush.podspec"
+        }
+      ]
+    },
+
+    "serviceExtension": {
+      "condition": "config.enableRichMedia === true",
+      "targetName": "XtremePushNotificationServiceExtension",
+      "targetDirectory": "ios/XtremePushNotificationServiceExtension/",
+      "bundleIdentifier": "{{bundleIdentifier}}.XtremePushNotificationServiceExtension",
+      "deploymentTarget": "15.0",
+      "swiftVersion": "5.0",
+      "files": [
+        {
+          "source": "templates/ios/NotificationService.swift",
+          "target": "NotificationService.swift"
+        },
+        {
+          "id": "entitlements",
+          "type": "generate",
+          "target": "XtremePushNotificationServiceExtension.entitlements",
+          "template": {
+            "type": "plist",
+            "content": {
+              "com.apple.security.application-groups": ["group.{{bundleIdentifier}}.xtremepush"]
+            }
+          }
+        },
+        {
+          "id": "info_plist",
+          "type": "generate",
+          "target": "XtremePushNotificationServiceExtension-Info.plist",
+          "template": {
+            "type": "plist",
+            "content": {
+              "CFBundleDevelopmentRegion": "$(DEVELOPMENT_LANGUAGE)",
+              "CFBundleDisplayName": "XtremePushNotificationServiceExtension",
+              "CFBundleExecutable": "$(EXECUTABLE_NAME)",
+              "CFBundleIdentifier": "{{bundleIdentifier}}.XtremePushNotificationServiceExtension",
+              "CFBundleInfoDictionaryVersion": "6.0",
+              "CFBundleName": "$(PRODUCT_NAME)",
+              "CFBundlePackageType": "$(PRODUCT_BUNDLE_PACKAGE_TYPE)",
+              "CFBundleShortVersionString": "{{appVersion}}",
+              "CFBundleVersion": "{{buildNumber}}",
+              "NSExtension": {
+                "NSExtensionPointIdentifier": "com.apple.usernotifications.service",
+                "NSExtensionPrincipalClass": "$(PRODUCT_MODULE_NAME).NotificationService"
+              },
+              "MinimumOSVersion": "15.0"
+            }
+          }
+        }
+      ],
+      "xcodeProject": {
+        "actions": [
+          {
+            "id": "add_group",
+            "type": "pbx_group",
+            "name": "XtremePushNotificationServiceExtension",
+            "files": ["NotificationService.swift", "XtremePushNotificationServiceExtension.entitlements", "XtremePushNotificationServiceExtension-Info.plist"]
+          },
+          {
+            "id": "add_target",
+            "type": "pbx_target",
+            "name": "XtremePushNotificationServiceExtension",
+            "productType": "app_extension",
+            "bundleIdentifier": "{{bundleIdentifier}}.XtremePushNotificationServiceExtension"
+          },
+          {
+            "id": "add_build_phases",
+            "type": "pbx_build_phases",
+            "target": "XtremePushNotificationServiceExtension",
+            "phases": [
+              {
+                "type": "PBXSourcesBuildPhase",
+                "files": ["NotificationService.swift"]
+              },
+              {
+                "type": "PBXResourcesBuildPhase",
+                "files": []
+              },
+              {
+                "type": "PBXFrameworksBuildPhase",
+                "files": []
+              }
+            ]
+          },
+          {
+            "id": "configure_build_settings",
+            "type": "pbx_build_settings",
+            "target": "XtremePushNotificationServiceExtension",
+            "settings": {
+              "DEVELOPMENT_TEAM": "{{devTeam}}",
+              "IPHONEOS_DEPLOYMENT_TARGET": "15.0",
+              "TARGETED_DEVICE_FAMILY": "\"1,2\"",
+              "CODE_SIGN_ENTITLEMENTS": "XtremePushNotificationServiceExtension/XtremePushNotificationServiceExtension.entitlements",
+              "CODE_SIGN_STYLE": "Automatic",
+              "SWIFT_VERSION": "5.0",
+              "PRODUCT_NAME": "$(TARGET_NAME)",
+              "PRODUCT_BUNDLE_IDENTIFIER": "{{bundleIdentifier}}.XtremePushNotificationServiceExtension"
+            }
+          },
+          {
+            "id": "add_target_attributes",
+            "type": "pbx_target_attributes",
+            "target": "XtremePushNotificationServiceExtension",
+            "attributes": {
+              "DevelopmentTeam": "{{devTeam}}"
+            }
+          }
+        ]
+      }
+    },
+
+    "certificateCopy": {
+      "condition": "config.enablePinning === true && config.certificatePath",
+      "description": "Copy SSL certificate for pinning",
+      "sourceTemplate": "{{certificatePath}}",
+      "targetTemplate": "ios/{{projectName}}/{{certificateFileName}}.{{certificateFileExt}}"
+    },
+
+    "warnings": [
+      {
+        "id": "service_extension_capability",
+        "condition": "config.enableRichMedia === true",
+        "level": "info",
+        "message": "After running the CLI, you may need to manually enable the 'Push Notifications' capability for the XtremePushNotificationServiceExtension target in Xcode."
+      }
+    ]
+  },
+
+  "postInstall": {
+    "android": [
+      {
+        "command": "echo 'Android setup complete. Please ensure google-services.json is in place.'",
+        "description": "Reminder for google-services.json"
+      }
+    ],
+    "ios": [
+      {
+        "command": "cd ios && pod install",
+        "description": "Install CocoaPods dependencies",
+        "optional": false
+      }
+    ]
+  },
+
+  "templates": {
+    "description": "Reference to template files that should be copied as-is from reference plugin",
+    "android": {
+      "RNXtremepushReactModule.java": "reference/xtremepush-expo-plugin/plugins/supporting-files/android/RNXtremepushReactModule.java",
+      "RNXtremepushReactPackage.java": "reference/xtremepush-expo-plugin/plugins/supporting-files/android/RNXtremepushReactPackage..java"
+    },
+    "ios": {
+      "RNXtremepushReact.h": "reference/xtremepush-expo-plugin/plugins/supporting-files/ios/RNXtremepushReact.h",
+      "RNXtremepushReact.m": "reference/xtremepush-expo-plugin/plugins/supporting-files/ios/RNXtremepushReact.m",
+      "react-native-xtremepush.podspec": "reference/xtremepush-expo-plugin/plugins/supporting-files/ios/react-native-xtremepush.podspec",
+      "NotificationService.swift": "reference/xtremepush-expo-plugin/plugins/supporting-files/ios/NotificationService.swift"
+    }
+  }
+}
